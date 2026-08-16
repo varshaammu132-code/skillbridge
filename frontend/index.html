@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skill Bridge — AI Career Guidance, Roadmap & Job Matching</title>
+  <meta name="description" content="AI-powered career guidance, role prediction, learning roadmaps, and intelligent job matching platform." />
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Marked for Markdown rendering in AI Chat -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="theme-dark">
+  <div id="app" class="app-layout">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">
+          <i data-lucide="compass" class="brand-icon"></i>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">Skill Bridge</span>
+          <span class="brand-subtitle">AI Career Navigator</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-tab="dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-tab="resumes">
+          <i data-lucide="file-text"></i>
+          <span>Resume & Skills</span>
+        </button>
+        <button class="nav-item" data-tab="predictions">
+          <i data-lucide="sparkles"></i>
+          <span>Role Predictor</span>
+        </button>
+        <button class="nav-item" data-tab="roadmaps">
+          <i data-lucide="map"></i>
+          <span>Roadmaps & Progress</span>
+        </button>
+        <button class="nav-item" data-tab="jobs">
+          <i data-lucide="briefcase"></i>
+          <span>Job Match Explorer</span>
+        </button>
+        <button class="nav-item" data-tab="ai-chat">
+          <i data-lucide="bot"></i>
+          <span>AI Career Assistant</span>
+          <span class="nav-badge">AI</span>
+        </button>
+      </nav>
+
+      <!-- System Health Indicator -->
+      <div class="sidebar-system-card">
+        <div class="system-status-header">
+          <span class="status-indicator online" id="backend-status-dot"></span>
+          <span class="status-text" id="backend-status-text">Backend Connected</span>
+        </div>
+        <div class="system-details">
+          <small id="llm-status-text">LLM: Ready</small>
+        </div>
+      </div>
+
+      <!-- User Profile in Sidebar -->
+      <div class="sidebar-footer">
+        <div class="user-profile-widget" id="user-profile-widget">
+          <div class="user-avatar" id="user-avatar-initials">U</div>
+          <div class="user-info">
+            <span class="user-name" id="nav-user-name">Guest User</span>
+            <span class="user-email" id="nav-user-email">Please log in</span>
+          </div>
+          <button class="icon-btn" id="btn-auth-trigger" title="Account / Login">
+            <i data-lucide="log-in" id="auth-icon"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      
+      <!-- Top Header -->
+      <header class="top-header">
+        <div class="header-left">
+          <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle menu">
+            <i data-lucide="menu"></i>
+          </button>
+          <div class="page-title-box">
+            <h1 class="page-title" id="page-title">Dashboard Overview</h1>
+            <p class="page-subtitle" id="page-subtitle">Track your career readiness, roadmaps, and matching opportunities.</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <!-- API Configuration Modal Trigger -->
+          <button class="btn btn-secondary btn-sm" id="btn-open-settings">
+            <i data-lucide="sliders"></i>
+            <span>API Settings</span>
+          </button>
+
+          <!-- Quick Action Buttons -->
+          <button class="btn btn-primary btn-sm" id="btn-quick-predict">
+            <i data-lucide="wand-2"></i>
+            <span>Run Prediction</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Body Container -->
+      <main class="content-container">
+
+        <!-- ==================== TAB 1: DASHBOARD ==================== -->
+        <section class="tab-panel active" id="tab-dashboard">
+          
+          <!-- Banner / Welcome card -->
+          <div class="hero-card">
+            <div class="hero-content">
+              <div class="hero-badge">
+                <i data-lucide="zap"></i>
+                <span>Smart Career Acceleration</span>
+              </div>
+              <h2 class="hero-title" id="hero-greeting">Welcome to Skill Bridge</h2>
+              <p class="hero-desc">
+                Your end-to-end career guidance platform. Upload or enter your skills to discover optimal technical roles,
+                generate tailored learning milestones, track your mastery, and apply for high-fit jobs.
+              </p>
+              <div class="hero-cta-group">
+                <button class="btn btn-primary" onclick="switchTab('resumes')">
+                  <i data-lucide="upload-cloud"></i>
+                  <span>Upload Resume</span>
+                </button>
+                <button class="btn btn-secondary" onclick="switchTab('predictions')">
+                  <i data-lucide="sparkles"></i>
+                  <span>Predict Roles</span>
+                </button>
+                <button class="btn btn-secondary" onclick="switchTab('ai-chat')">
+                  <i data-lucide="message-square"></i>
+                  <span>Ask AI Assistant</span>
+                </button>
+              </div>
+            </div>
+            <div class="hero-stats">
+              <div class="stat-box">
+                <span class="stat-number" id="dash-skill-count">0</span>
+                <span class="stat-label">Recognized Skills</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-number" id="dash-role-count">8+</span>
+                <span class="stat-label">Analyzed Roles</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-number" id="dash-progress-pct">0%</span>
+                <span class="stat-label">Roadmap Mastery</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Metrics Grid -->
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-header">
+                <span class="metric-title">Top Career Match</span>
+                <div class="metric-icon-wrap icon-purple">
+                  <i data-lucide="award"></i>
+                </div>
+              </div>
+              <div class="metric-value" id="dash-top-role">Not Analyzed</div>
+              <div class="metric-footer" id="dash-top-role-score">
+                <span>Run prediction to calculate role fit</span>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-header">
+                <span class="metric-title">Active Roadmap</span>
+                <div class="metric-icon-wrap icon-blue">
+                  <i data-lucide="trending-up"></i>
+                </div>
+              </div>
+              <div class="metric-value" id="dash-active-roadmap-title">None Active</div>
+              <div class="metric-progress">
+                <div class="progress-bar-bg">
+                  <div class="progress-bar-fill" id="dash-roadmap-progress-bar" style="width: 0%"></div>
+                </div>
+                <span class="progress-label" id="dash-roadmap-progress-text">0/0 skills completed</span>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-header">
+                <span class="metric-title">Job Opportunities</span>
+                <div class="metric-icon-wrap icon-green">
+                  <i data-lucide="briefcase"></i>
+                </div>
+              </div>
+              <div class="metric-value" id="dash-job-count">Live Feed</div>
+              <div class="metric-footer">
+                <span id="dash-job-location">Bangalore & Remote</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dashboard Highlights: Predictions & Roadmaps Summary -->
+          <div class="two-column-grid">
+            <!-- Left: Top Predictions Snapshot -->
+            <div class="panel-card">
+              <div class="panel-header">
+                <div class="panel-title-group">
+                  <i data-lucide="pie-chart" class="panel-icon"></i>
+                  <h3>Predicted Roles Snapshot</h3>
+                </div>
+                <button class="btn btn-ghost btn-sm" onclick="switchTab('predictions')">View All</button>
+              </div>
+              <div class="panel-body" id="dash-predictions-container">
+                <div class="empty-state">
+                  <i data-lucide="target" class="empty-icon"></i>
+                  <p>No predictions run yet. Add your skills or upload a resume to see top career matches!</p>
+                  <button class="btn btn-secondary btn-sm" onclick="switchTab('predictions')">Run Prediction</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Learning Pathway Snapshot -->
+            <div class="panel-card">
+              <div class="panel-header">
+                <div class="panel-title-group">
+                  <i data-lucide="compass" class="panel-icon"></i>
+                  <h3>Active Learning Goals</h3>
+                </div>
+                <button class="btn btn-ghost btn-sm" onclick="switchTab('roadmaps')">Open Tracker</button>
+              </div>
+              <div class="panel-body" id="dash-roadmaps-container">
+                <div class="empty-state">
+                  <i data-lucide="map-pin" class="empty-icon"></i>
+                  <p>No active roadmap. Select a predicted role to generate a personalized learning pathway!</p>
+                  <button class="btn btn-secondary btn-sm" onclick="switchTab('predictions')">Choose Role</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- ==================== TAB 2: RESUMES & SKILLS ==================== -->
+        <section class="tab-panel" id="tab-resumes">
+          <div class="two-column-grid">
+            
+            <!-- Left: AI Resume Parser & Text Extractor -->
+            <div class="panel-card">
+              <div class="panel-header">
+                <div class="panel-title-group">
+                  <i data-lucide="cpu" class="panel-icon"></i>
+                  <h3>AI Resume Parser & Text Extraction</h3>
+                </div>
+              </div>
+              <div class="panel-body">
+                <p class="helper-text">
+                  Paste raw resume text, job summary, or project descriptions. The AI engine automatically canonicalizes and extracts technical competencies.
+                </p>
+
+                <div class="form-group">
+                  <label for="raw-resume-text">Paste Resume Text</label>
+                  <textarea id="raw-resume-text" rows="8" class="form-control" placeholder="Paste your resume content here (experience, skills, projects, education)..."></textarea>
+                </div>
+
+                <div class="form-actions">
+                  <button class="btn btn-primary" id="btn-parse-resume-text">
+                    <i data-lucide="sparkles"></i>
+                    <span>Extract Skills with AI</span>
+                  </button>
+                  <button class="btn btn-secondary" id="btn-load-sample-resume">
+                    <i data-lucide="file-code"></i>
+                    <span>Load Sample Resume</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Structured Resume Builder -->
+            <div class="panel-card">
+              <div class="panel-header">
+                <div class="panel-title-group">
+                  <i data-lucide="file-signature" class="panel-icon"></i>
+                  <h3>Candidate Profile & Skills</h3>
+                </div>
+                <button class="btn btn-primary btn-sm" id="btn-save-resume">
+                  <i data-lucide="save"></i>
+                  <span>Save Resume</span>
+                </button>
+              </div>
+              <div class="panel-body">
+                <form id="resume-form">
+                  <div class="form-row">
+                    <div class="form-group col-6">
+                      <label for="resume-name">Full Name</label>
+                      <input type="text" id="resume-name" class="form-control" placeholder="e.g. Varsha M" required />
+                    </div>
+                    <div class="form-group col-6">
+                      <label for="resume-email">Email Address</label>
+                      <input type="email" id="resume-email" class="form-control" placeholder="varsha@example.com" required />
+                    </div>
+                  </div>
+
+                  <!-- Interactive Skills Input -->
+                  <div class="form-group">
+                    <label>Identified Technical Skills <small>(Type and press Enter or comma)</small></label>
+                    <div class="tag-input-container" id="skills-tag-container">
+                      <input type="text" id="skill-input" placeholder="Add skill (e.g. Python, FastAPI, React, SQL)..." />
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="resume-education">Education / Degree</label>
+                    <input type="text" id="resume-education" class="form-control" placeholder="e.g. B.E. Computer Science, SJCIT (2026)" />
+                  </div>
+
+                  <div class="form-group">
+                    <label for="resume-projects">Key Projects</label>
+                    <textarea id="resume-projects" rows="3" class="form-control" placeholder="e.g. AI Career Predictor (FastAPI, MongoDB, React) - Full-stack career guidance platform"></textarea>
+                  </div>
+                </form>
+
+                <!-- Saved Resumes List -->
+                <div class="saved-resumes-box">
+                  <h4>Your Saved Resumes</h4>
+                  <div id="saved-resumes-list" class="saved-resumes-list">
+                    <small class="text-muted">No saved resumes found.</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+
+        <!-- ==================== TAB 3: ROLE PREDICTOR ==================== -->
+        <section class="tab-panel" id="tab-predictions">
+          <div class="panel-card mb-4">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <i data-lucide="compass" class="panel-icon"></i>
+                <h3>Career Role Match Engine</h3>
+              </div>
+              <div class="header-actions">
+                <button class="btn btn-primary" id="btn-trigger-prediction">
+                  <i data-lucide="sparkles"></i>
+                  <span>Calculate Role Match</span>
+                </button>
+              </div>
+            </div>
+            <div class="panel-body">
+              <p class="helper-text">
+                Matches your canonical skills against industry job role benchmarks. Provides deterministic match scores,
+                gap analysis, and personalized AI reasoning for each career path.
+              </p>
+              <div class="active-skills-preview">
+                <span class="active-skills-label">Active Skills Evaluated:</span>
+                <div id="prediction-active-skills" class="tag-chips-wrapper">
+                  <span class="text-muted">Add skills in the Resume tab first.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Prediction Results Grid -->
+          <div id="predictions-results-grid" class="predictions-grid">
+            <div class="empty-state">
+              <i data-lucide="radar" class="empty-icon"></i>
+              <p>Click "Calculate Role Match" above to analyze your career pathways!</p>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- ==================== TAB 4: ROADMAPS & PROGRESS ==================== -->
+        <section class="tab-panel" id="tab-roadmaps">
+          
+          <div class="roadmap-top-bar mb-4">
+            <div class="roadmap-selector-group">
+              <label for="roadmap-select-role">Select Career Pathway:</label>
+              <select id="roadmap-select-role" class="form-control custom-select">
+                <option value="Data Analyst">Data Analyst</option>
+                <option value="Backend Developer">Backend Developer</option>
+                <option value="Frontend Developer">Frontend Developer</option>
+                <option value="Data Scientist">Data Scientist</option>
+                <option value="Machine Learning Engineer">Machine Learning Engineer</option>
+                <option value="Full Stack Developer">Full Stack Developer</option>
+                <option value="DevOps Engineer">DevOps Engineer</option>
+                <option value="Business Analyst">Business Analyst</option>
+              </select>
+              <button class="btn btn-primary" id="btn-generate-custom-roadmap">
+                <i data-lucide="plus-circle"></i>
+                <span>Generate Roadmap</span>
+              </button>
+            </div>
+
+            <!-- Saved Roadmaps Dropdown -->
+            <div class="saved-roadmaps-switch">
+              <label for="saved-roadmaps-select">Saved Roadmaps:</label>
+              <select id="saved-roadmaps-select" class="form-control custom-select">
+                <option value="">(No saved roadmaps)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Active Roadmap View Container -->
+          <div id="roadmap-display-container">
+            <div class="empty-state">
+              <i data-lucide="map" class="empty-icon"></i>
+              <p>Select a career role and click "Generate Roadmap" to create your customized learning timeline!</p>
+            </div>
+          </div>
+
+        </section>
+
+
+        <!-- ==================== TAB 5: JOB MATCH EXPLORER ==================== -->
+        <section class="tab-panel" id="tab-jobs">
+          
+          <!-- Job Search Controls -->
+          <div class="panel-card mb-4">
+            <div class="panel-body">
+              <div class="job-search-form">
+                <div class="form-group flex-2">
+                  <label for="job-search-query">Role / Keywords</label>
+                  <div class="input-icon-wrap">
+                    <i data-lucide="search"></i>
+                    <input type="text" id="job-search-query" class="form-control" placeholder="e.g. Data Analyst, Python, React..." />
+                  </div>
+                </div>
+                <div class="form-group flex-1">
+                  <label for="job-search-location">Location</label>
+                  <div class="input-icon-wrap">
+                    <i data-lucide="map-pin"></i>
+                    <input type="text" id="job-search-location" class="form-control" value="Bangalore" placeholder="e.g. Bangalore, Remote, India" />
+                  </div>
+                </div>
+                <div class="form-group-btn">
+                  <button class="btn btn-primary" id="btn-search-jobs">
+                    <i data-lucide="search"></i>
+                    <span>Search Jobs</span>
+                  </button>
+                  <button class="btn btn-secondary" id="btn-recommend-jobs">
+                    <i data-lucide="sparkles"></i>
+                    <span>AI Skill Match</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Job Listings Grid -->
+          <div class="jobs-results-header mb-3">
+            <h3 id="jobs-results-title">Available Opportunities</h3>
+            <span class="badge" id="jobs-count-badge">0 openings</span>
+          </div>
+
+          <div id="jobs-list-container" class="jobs-grid">
+            <div class="empty-state">
+              <i data-lucide="briefcase" class="empty-icon"></i>
+              <p>Search for job openings or click "AI Skill Match" to discover roles aligned with your skill profile.</p>
+            </div>
+          </div>
+
+        </section>
+
+
+        <!-- ==================== TAB 6: AI CAREER ASSISTANT ==================== -->
+        <section class="tab-panel" id="tab-ai-chat">
+          <div class="chat-container-card">
+            
+            <div class="chat-header">
+              <div class="chat-agent-info">
+                <div class="chat-agent-avatar">
+                  <i data-lucide="bot"></i>
+                </div>
+                <div>
+                  <h3 class="chat-agent-title">Skill Bridge Career Navigator</h3>
+                  <span class="chat-agent-subtitle">Context-aware AI mentor tailored to your profile</span>
+                </div>
+              </div>
+
+              <div class="chat-header-actions">
+                <button class="btn btn-ghost btn-sm" id="btn-clear-chat" title="Clear Conversation">
+                  <i data-lucide="trash-2"></i>
+                  <span>Clear</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Quick Starter Prompts -->
+            <div class="prompt-pills-bar">
+              <button class="prompt-pill" data-prompt="What technical interview questions should I practice for my target role?">
+                🎯 Interview Prep Questions
+              </button>
+              <button class="prompt-pill" data-prompt="How can I improve my resume to target senior opportunities?">
+                📄 Resume Review Advice
+              </button>
+              <button class="prompt-pill" data-prompt="What hands-on portfolio project should I build next?">
+                💻 Portfolio Project Ideas
+              </button>
+              <button class="prompt-pill" data-prompt="Explain how to close my skill gap most effectively in 30 days.">
+                ⚡ 30-Day Skill Gap Strategy
+              </button>
+            </div>
+
+            <!-- Messages Stream -->
+            <div class="chat-messages" id="chat-messages-container">
+              <div class="chat-bubble assistant">
+                <div class="bubble-avatar">
+                  <i data-lucide="bot"></i>
+                </div>
+                <div class="bubble-content">
+                  <p><strong>Hello! I am your Skill Bridge AI Career Navigator.</strong></p>
+                  <p>I have access to your skill profile, predicted roles, and roadmap milestones. How can I help accelerate your career today?</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Chat Input Bar -->
+            <div class="chat-input-bar">
+              <textarea id="chat-input-field" rows="1" placeholder="Ask anything about career roles, interview questions, resume tips..." class="chat-input"></textarea>
+              <button class="btn btn-primary btn-icon-only" id="btn-send-chat" aria-label="Send message">
+                <i data-lucide="send"></i>
+              </button>
+            </div>
+
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Auth Modal (Login / Register) -->
+  <div class="modal-overlay" id="auth-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="auth-modal-title">Sign In to Skill Bridge</h3>
+        <button class="modal-close-btn" onclick="closeAuthModal()"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        
+        <div class="auth-tabs">
+          <button class="auth-tab-btn active" id="tab-btn-login" onclick="toggleAuthMode('login')">Login</button>
+          <button class="auth-tab-btn" id="tab-btn-register" onclick="toggleAuthMode('register')">Register</button>
+        </div>
+
+        <form id="auth-form">
+          <div class="form-group" id="group-name" style="display: none;">
+            <label for="auth-name">Full Name</label>
+            <input type="text" id="auth-name" class="form-control" placeholder="Varsha" />
+          </div>
+
+          <div class="form-group">
+            <label for="auth-email">Email Address</label>
+            <input type="email" id="auth-email" class="form-control" placeholder="varsha@example.com" required />
+          </div>
+
+          <div class="form-group">
+            <label for="auth-password">Password</label>
+            <input type="password" id="auth-password" class="form-control" placeholder="••••••••" required />
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block mt-3" id="btn-auth-submit">
+            <span>Sign In</span>
+          </button>
+        </form>
+
+        <div class="auth-divider"><span>or test with demo user</span></div>
+
+        <button type="button" class="btn btn-secondary btn-block" id="btn-demo-login">
+          <i data-lucide="user-check"></i>
+          <span>1-Click Demo Login (Varsha)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Settings Modal -->
+  <div class="modal-overlay" id="settings-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Platform & API Settings</h3>
+        <button class="modal-close-btn" onclick="closeSettingsModal()"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="settings-api-url">Backend API Base URL</label>
+          <input type="text" id="settings-api-url" class="form-control" value="http://localhost:8000" />
+          <small class="helper-text">Default FastAPI address</small>
+        </div>
+
+        <div class="form-group">
+          <label>Backend Services Status</label>
+          <div class="status-list">
+            <div class="status-row"><span>FastAPI Server:</span> <strong id="modal-status-api">Checking...</strong></div>
+            <div class="status-row"><span>MongoDB Database:</span> <strong id="modal-status-db">Checking...</strong></div>
+            <div class="status-row"><span>LLM Engine (Ollama / Gemini):</span> <strong id="modal-status-llm">Checking...</strong></div>
+            <div class="status-row"><span>Job Search Engine:</span> <strong id="modal-status-jobs">Checking...</strong></div>
+          </div>
+        </div>
+
+        <div class="form-actions mt-4">
+          <button class="btn btn-primary" onclick="saveSettings()">Save & Re-test</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
